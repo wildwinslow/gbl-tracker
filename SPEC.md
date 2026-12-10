@@ -92,12 +92,23 @@ circle's data, not a public aggregate.
 
 ## Milestones
 
+**Scope decided 2026-12-10:** collaboration is deferred to v2. Everything below stays
+local-first, no server.
+
 - **M0 — bench open** ✅ (this commit): repo, spec, working core + tests, empty app shell.
-- **M1 — log a set.** Form for date/league/rating/team/5 results. *Winslow writes this.*
+- **M1 — log a set.** Form for date/league/season/rating/team/5 results. *Winslow writes this.*
 - **M2 — teams.** Save/edit teams, pick one when logging. *Winslow writes this.*
-- **M3 — the chart.** Rating line over the season + season stats tiles. *Winslow writes this.*
-- **M4 — team report.** Per-team win rates, best/worst matchups. *Winslow writes this.*
-- **M5 — export/import.** Backup buttons + a round-trip test.
+- **M3 — scoped metas.** Add `season` + `group` to sets; a scope picker filters every
+  view. Charts and reports must never mix scopes. *Winslow writes this.*
+- **M4 — the graphs.** ELO line, plus battles/wins/losses over time, per scope.
+  *Winslow writes this.*
+- **M5 — team report.** Per-team win rates within a scope, best/worst matchups.
+  *Winslow writes this.*
+- **M6 — encrypted share.** Port the archive's passcode snapshot: publish ciphertext,
+  decrypt in-browser with the passcode. Read-only for friends. *Winslow writes this.*
+
+**Deferred to v2:** multi-person collaboration on a shared usage meta. Needs a backend;
+see the architecture fork above.
 
 ## Rules for contributors (including future Rook)
 
