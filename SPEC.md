@@ -95,20 +95,24 @@ circle's data, not a public aggregate.
 **Scope decided 2026-12-10:** collaboration is deferred to v2. Everything below stays
 local-first, no server.
 
-- **M0 — bench open** ✅ (this commit): repo, spec, working core + tests, empty app shell.
-- **M1 — log a set.** Form for date/league/season/rating/team/5 results. *Winslow writes this.*
-- **M2 — teams.** Save/edit teams, pick one when logging. *Winslow writes this.*
-- **M3 — scoped metas.** Add `season` + `group` to sets; a scope picker filters every
-  view. Charts and reports must never mix scopes. *Winslow writes this.*
-- **M4 — the graphs.** ELO line, plus battles/wins/losses over time, per scope.
-  *Winslow writes this.*
-- **M5 — team report.** Per-team win rates within a scope, best/worst matchups.
-  *Winslow writes this.*
-- **M6 — encrypted share.** Port the archive's passcode snapshot: publish ciphertext,
-  decrypt in-browser with the passcode. Read-only for friends. *Winslow writes this.*
+### Current focus (2026-12-10)
 
-**Deferred to v2:** multi-person collaboration on a shared usage meta. Needs a backend;
-see the architecture fork above.
+Winslow narrowed scope to two things:
+
+1. **Track ELO per set, plus wins/losses**
+2. **Graphs that show trends**
+
+Everything else is parked. Ship these two, use them for a season, then decide what's next.
+
+- **M0 — bench open** ✅: repo, spec, tested core, empty app shell.
+- **M1 — log a set.** Form: date, league, season, ELO rating after the set, five W/L
+  toggles. Writes through `addSet()`. Shows a list of logged sets with per-set W-L.
+  *Winslow writes this.*
+- **M2 — trend graphs.** ELO line over time; wins/losses over time. Raw SVG, no library.
+  *Winslow writes this.*
+
+**Parked (not cancelled):** saved teams, scoped metas, team report, encrypted sharing,
+and multi-person collaboration (needs a backend — see architecture fork).
 
 ## Rules for contributors (including future Rook)
 
