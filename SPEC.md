@@ -1,0 +1,63 @@
+# GO Battle League Tracker — Spec v0.1
+
+**What:** a local-first tracker for Pokémon GO Battle League. Log each set (W/L per
+battle), track rating over a season, and see which teams are actually winning.
+
+**Why:** GBL gives you a rating and a win/loss count, but no memory. You finish a
+set, the app forgets it. This keeps the history so you can answer the questions that
+matter: *is my rating climbing, is my team the problem, and what beats me.*
+
+## Core ideas
+
+1. **A set is 5 battles.** Logging one set = one row: date, league, team, 5 results.
+2. **Rating is a time series.** One snapshot per set, so we can draw the climb.
+3. **Teams are reusable.** Pick a saved team instead of retyping three Pokémon.
+4. **Local-first, no server.** Data lives in `localStorage`; export/import JSON.
+
+## Data shape (`localStorage["gbl.tracker.v1"]`)
+
+```js
+{
+  sets: [
+    { id, date, league, rating, teamId, results: [1,0,1,1,0], notes, created, updated }
+  ],
+  teams: [
+    { id, name, lead, second, third, notes, created, updated }
+  ]
+}
+```
+
+`results` is an array of five 1/0 values (1 = win). `rating` is the rating *after*
+the set. `league` is one of `great|ultra|master`.
+
+## Pure functions (testable without a browser)
+
+| fn | does |
+|---|---|
+| `normalizeSet(raw)` | validate/clamp a set, default missing fields |
+| `normalizeTeam(raw)` | validate/clamp a team |
+| `addSet(state, set)` | append a set, return new state |
+| `addTeam(state, team)` | append a team |
+| `setStats(set)` | wins, losses, win rate for one set |
+| `seasonStats(sets)` | totals + win rate across sets |
+| `ratingSeries(sets)` | `[{d, r}]` sorted by date, for the chart |
+| `teamStats(sets, teams)` | per-team wins/losses/rate, sorted by win rate |
+| `streak(sets)` | current win/loss streak (last set's direction) |
+| `exportJSON(state)` / `importJSON(text)` | backup round-trip |
+
+## Milestones
+
+- **M0 — bench open** ✅ (this commit): repo, spec, working core + tests, empty app shell.
+- **M1 — log a set.** Form for date/league/rating/team/5 results. *Winslow writes this.*
+- **M2 — teams.** Save/edit teams, pick one when logging. *Winslow writes this.*
+- **M3 — the chart.** Rating line over the season + season stats tiles. *Winslow writes this.*
+- **M4 — team report.** Per-team win rates, best/worst matchups. *Winslow writes this.*
+- **M5 — export/import.** Backup buttons + a round-trip test.
+
+## Rules for contributors (including future Rook)
+
+- Single-file app. All HTML/CSS/JS in `index.html`. No build step, no deps at runtime.
+- Pure functions go in the script block and must be exported at the bottom via
+  `module.exports` or `tests/core.test.js` can't reach them.
+- Every milestone ships with tests. `npm test` green or it doesn't land.
+- Never put real account data in the repo. Tests use fake sets.

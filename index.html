@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GBL Tracker</title>
+<style>
+  :root { --bg:#0f0f0d; --panel:#1a1a16; --line:#2c2b24; --ink:#e8e4d8;
+          --dim:#8f8a78; --accent:#e8a33d; --win:#5fbf7a; --loss:#c8554a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:22px; letter-spacing:.08em; margin:0 0 4px; }
+  h1 .n { color:var(--accent); }
+  .sub { color:var(--dim); font-size:13px; margin-bottom:20px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px;
+           padding:16px; margin-bottom:16px; }
+  .panel h2 { font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+              color:var(--dim); margin:0 0 12px; font-weight:600; }
+  .empty { color:var(--dim); text-align:center; padding:28px 12px; font-size:14px; }
+  .empty b { display:block; color:var(--ink); letter-spacing:.08em; margin-bottom:6px; }
+  code { background:#000; padding:1px 5px; border-radius:4px; font-size:13px; }
+  .foot { color:var(--dim); font-size:12px; text-align:center; margin-top:28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⚔️ GBL <span class="n">TRACKER</span></h1>
+  <div class="sub">Local-first Battle League tracker &middot; M0 &mdash; bench open</div>
+
+  <div class="panel">
+    <h2>Season</h2>
+    <div class="empty">
+      <b>NO SETS YET</b>
+      Log a set and the season stats appear here. This is Milestone M1 &mdash; yours to write.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Teams</h2>
+    <div class="empty">
+      <b>NO TEAMS YET</b>
+      Save a team, then pick it when logging a set. Milestone M2.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Next step</h2>
+    <div style="font-size:14px">
+      The core logic is done and tested (43 assertions, <code>npm test</code>).
+      Open <code>SPEC.md</code>, read the data shape, then build <b>M1: log a set</b>.
+      <br><br>
+      Data lives in <code>localStorage["gbl.tracker.v1"]</code>. Nothing leaves this device.
+    </div>
+  </div>
+
+  <div class="foot">M0 &middot; single file &middot; no server &middot; your data stays on your device</div>
+</div>
+
+<script>
+/* M1 goes here: load state, render, wire the set-logging form.
+   The pure core lives in tests/core.js — inline it (or restructure) when you start. */
+const KEY = 'gbl.tracker.v1';
+
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!raw) return { sets: [], teams: [] };
+    return { sets: raw.sets || [], teams: raw.teams || [] };
+  } catch (e) {
+    return { sets: [], teams: [] };
+  }
+}
+
+function save(state) {
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+window.GBL = { KEY, load, save };
+</script>
+</body>
+</html>

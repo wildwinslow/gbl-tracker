@@ -1,0 +1,9 @@
+{
+  "name": "gbl-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first Pokemon GO Battle League tracker",
+  "scripts": {
+    "test": "node tests/core.test.js"
+  }
+}
