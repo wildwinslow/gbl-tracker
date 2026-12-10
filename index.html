@@ -81,22 +81,13 @@ function save(state) {
   localStorage.setItem(KEY, JSON.stringify(state));
 }
 
-<script>
-/* M1 goes here ... */
-const KEY = 'gbl.tracker.v1';
-
-function load() { /* your real code */ }
-function save(state) { /* your real code */ }
-
 window.GBL = { KEY, load, save };
 
+/* M1 slice 1: show the typed ELO on screen */
 document.getElementById('eloGo').addEventListener('click', () => {
   const v = document.getElementById('elo').value;
   document.getElementById('eloOut').textContent = 'ELO: ' + v;
 });
-
-
-
 </script>
 </body>
 </html>
