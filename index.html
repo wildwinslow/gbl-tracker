@@ -81,20 +81,20 @@ function save(state) {
   localStorage.setItem(KEY, JSON.stringify(state));
 }
 
-window.GBL = { KEY, load, save };<script>
+<script>
 /* M1 goes here ... */
 const KEY = 'gbl.tracker.v1';
 
-function load() { /* ... */ }
-function save(state) { /* ... */ }
+function load() { /* your real code */ }
+function save(state) { /* your real code */ }
 
 window.GBL = { KEY, load, save };
 
-/* ↓ move your code up here, inside the script */
 document.getElementById('eloGo').addEventListener('click', () => {
   const v = document.getElementById('elo').value;
   document.getElementById('eloOut').textContent = 'ELO: ' + v;
 });
+</script>
 </script>
 </body>
 </html>
