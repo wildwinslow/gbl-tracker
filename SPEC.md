@@ -45,6 +45,33 @@ the set. `league` is one of `great|ultra|master`.
 | `streak(sets)` | current win/loss streak (last set's direction) |
 | `exportJSON(state)` / `importJSON(text)` | backup round-trip |
 
+## Requirements from Winslow (2026-12-10)
+
+1. **Shared usage meta** — multiple people collaborate on "what is everyone using
+   most" by entering their team. ⚠️ **Needs a backend.** Local-first cannot do this;
+   see Architecture fork below.
+2. **Multiple graphs** — battles, wins, losses, and ELO over time. Local, no problem.
+3. **Shareable but not public** — teams, win rates, and ELO can be shared without being
+   world-readable. ✅ Solved pattern: port the archive's passcode-encrypted snapshot
+   (AES-GCM + PBKDF2, ciphertext published, plaintext only with the passcode).
+
+## Architecture fork
+
+The M0 design is **local-first, no server**: data lives in one browser. Requirement 1
+needs a shared write target, which contradicts that. Options, cheapest first:
+
+| Option | Cost | Notes |
+|---|---|---|
+| Defer #1 to v2 | none | Ship local tracker + graphs + encrypted sharing first |
+| GitHub as database | low | Contributors commit JSON, an Action rebuilds the aggregate. Needs git literacy |
+| Form → Sheet → JSON | lowest code | Validates whether people actually contribute before building infra |
+| Real backend (Supabase/Firebase/Workers) | high | Proper, scales, has auth. A different project |
+
+**Recommendation:** defer #1. The usage meta is a different product (different users,
+different stakes) from a personal tracker. Bolting it on doubles M1's difficulty.
+Note: public GBL meta is already crowded (PvPoke, GoBattleLog) — the edge is a private
+circle's data, not a public aggregate.
+
 ## Milestones
 
 - **M0 — bench open** ✅ (this commit): repo, spec, working core + tests, empty app shell.
