@@ -83,5 +83,9 @@ function save(state) {
 
 window.GBL = { KEY, load, save };
 </script>
+document.getElementById('eloGo').addEventListener('click', () => {
+  const v = document.getElementById('elo').value;
+  document.getElementById('eloOut').textContent = 'ELO: ' + v;
+});
 </body>
 </html>
