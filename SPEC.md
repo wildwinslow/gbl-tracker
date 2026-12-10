@@ -55,6 +55,24 @@ the set. `league` is one of `great|ultra|master`.
    world-readable. ✅ Solved pattern: port the archive's passcode-encrypted snapshot
    (AES-GCM + PBKDF2, ciphertext published, plaintext only with the passcode).
 
+### Separate metas (2026-12-10)
+
+A meta is **not one global pool** — it is scoped. Partition along three axes:
+
+| Axis | Why |
+|---|---|
+| **League** | Great / Ultra / Master are different games |
+| **Season** | Meta shifts each season; ratings reset, so mixing seasons is garbage data |
+| **Group** | Your friends' meta ≠ a Discord's meta ≠ yours alone |
+
+Local cost: **small.** A meta is a scope key on each set (`league + season + group`);
+every chart and team report filters by it. Touches `normalizeSet` and the stats
+functions, not a rewrite.
+
+Collaboration cost: **higher, not lower.** Multiple pools means multiple shared write
+targets, so the "one JSON in the repo" shortcut gets ugly. This is now clearly a v2
+problem with real infrastructure behind it.
+
 ## Architecture fork
 
 The M0 design is **local-first, no server**: data lives in one browser. Requirement 1
