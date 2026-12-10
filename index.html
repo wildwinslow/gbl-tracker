@@ -22,56 +22,185 @@
   .empty b { display:block; color:var(--ink); letter-spacing:.08em; margin-bottom:6px; }
   code { background:#000; padding:1px 5px; border-radius:4px; font-size:13px; }
   .foot { color:var(--dim); font-size:12px; text-align:center; margin-top:28px; }
+
+  /* form */
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px; }
+  .field { display:flex; flex-direction:column; gap:4px; }
+  .field label { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }
+  input, select { background:#000; color:var(--ink); border:1px solid var(--line);
+                  border-radius:6px; padding:8px 10px; font:inherit; font-size:15px; }
+  input:focus, select:focus { outline:none; border-color:var(--accent); }
+  #elo { width:110px; }
+  button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid var(--line);
+           background:#000; color:var(--ink); padding:8px 14px; }
+  button.primary { background:var(--accent); color:#1a1206; border-color:var(--accent);
+                   font-weight:600; }
+  button.ghost { color:var(--dim); }
+  .battles { display:flex; gap:6px; }
+  .battles button { width:44px; padding:8px 0; font-weight:600; }
+  .battles button.w { background:var(--win); color:#08130c; border-color:var(--win); }
+  .battles button.l { background:var(--loss); color:#1c0907; border-color:var(--loss); }
+  .battles button.u { background:#000; color:var(--dim); }
+
+  /* stats */
+  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; }
+  .tile { background:#000; border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .tile b { display:block; font-size:20px; }
+  .tile span { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+  .tile.up b { color:var(--win); } .tile.down b { color:var(--loss); }
+
+  /* charts */
+  .chart { width:100%; height:180px; display:block; }
+  .chart .grid { stroke:var(--line); stroke-width:1; }
+  .chart .axis { fill:var(--dim); font-size:10px; }
+  .chart .line { fill:none; stroke:var(--accent); stroke-width:2; }
+  .chart .dot { fill:var(--accent); }
+  .chart .bar-w { fill:var(--win); } .chart .bar-l { fill:var(--loss); }
+  .chart-title { font-size:12px; color:var(--dim); margin:14px 0 6px; letter-spacing:.06em; }
+
+  /* set list */
+  .set { display:flex; align-items:center; gap:10px; padding:8px 0;
+         border-bottom:1px solid var(--line); font-size:14px; }
+  .set:last-child { border-bottom:none; }
+  .set .date { color:var(--dim); width:92px; flex:none; }
+  .set .league { text-transform:uppercase; font-size:11px; letter-spacing:.08em;
+                 color:var(--dim); width:62px; flex:none; }
+  .set .elo { font-weight:600; width:58px; flex:none; }
+  .set .pips { display:flex; gap:3px; }
+  .set .pip { width:16px; height:16px; border-radius:3px; }
+  .set .pip.w { background:var(--win); } .set .pip.l { background:var(--loss); }
+  .set .del { margin-left:auto; color:var(--dim); background:none; border:none;
+              padding:4px 8px; font-size:12px; }
+  .set .del:hover { color:var(--loss); }
+  @media (max-width:560px) {
+    .tiles { grid-template-columns:repeat(2,1fr); }
+    .set .league { display:none; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>⚔️ GBL <span class="n">TRACKER</span></h1>
-  <div class="sub">Local-first Battle League tracker &middot; M0 &mdash; bench open</div>
+  <div class="sub">Local-first Battle League tracker &middot; ELO + wins/losses + trends</div>
 
+  <!-- ============ LOG A SET ============ -->
+  <div class="panel">
+    <h2>Log a set</h2>
+    <div class="row">
+      <div class="field">
+        <label for="date">Date</label>
+        <input id="date" type="date">
+      </div>
+      <div class="field">
+        <label for="league">League</label>
+        <select id="league">
+          <option value="great">Great</option>
+          <option value="ultra">Ultra</option>
+          <option value="master">Master</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="elo">ELO after set</label>
+        <input id="elo" type="number" step="1" min="0" max="9999" placeholder="1500">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Battles (tap to flip)</label>
+        <div class="battles" id="battles"></div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="primary" id="save">Save set</button>
+      <button class="ghost" id="clear">Clear all</button>
+      <span id="msg" style="color:var(--dim);font-size:13px"></span>
+    </div>
+  </div>
+
+  <!-- ============ SEASON + GRAPHS ============ -->
   <div class="panel">
     <h2>Season</h2>
-    <div class="empty">
-      <label>ELO after set
-  <input id="elo" type="number" step="1" placeholder="1500">
-</label>
-<button id="eloGo">Show</button>
-<p id="eloOut"></p>
-      Log a set and the season stats appear here. This is Milestone M1 &mdash; yours to write.
-    </div>
+    <div id="seasonBody"></div>
   </div>
 
+  <!-- ============ LOGGED SETS ============ -->
   <div class="panel">
-    <h2>Teams</h2>
-    <div class="empty">
-      <b>NO TEAMS YET</b>
-      Save a team, then pick it when logging a set. Milestone M2.
-    </div>
+    <h2>Logged sets</h2>
+    <div id="setList"></div>
   </div>
 
-  <div class="panel">
-    <h2>Next step</h2>
-    <div style="font-size:14px">
-      The core logic is done and tested (43 assertions, <code>npm test</code>).
-      Open <code>SPEC.md</code>, read the data shape, then build <b>M1: log a set</b>.
-      <br><br>
-      Data lives in <code>localStorage["gbl.tracker.v1"]</code>. Nothing leaves this device.
-    </div>
-  </div>
-
-  <div class="foot">M0 &middot; single file &middot; no server &middot; your data stays on your device</div>
+  <div class="foot">single file &middot; no server &middot; your data stays on this device</div>
 </div>
 
 <script>
-/* M1 goes here: load state, render, wire the set-logging form.
-   The pure core lives in tests/core.js — inline it (or restructure) when you start. */
+/* =====================================================================
+   CORE (pure functions — mirrors tests/core.js, which stays the source
+   of truth for tests. Keep the two in sync.)
+   ===================================================================== */
 const KEY = 'gbl.tracker.v1';
+const LEAGUES = ['great', 'ultra', 'master'];
+const SET_SIZE = 5;
 
+function clampInt(n, lo, hi, fallback) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return fallback;
+  return Math.min(hi, Math.max(lo, Math.trunc(v)));
+}
+
+function normalizeSet(raw = {}) {
+  const now = Date.now();
+  const results = Array.isArray(raw.results) ? raw.results.slice(0, SET_SIZE) : [];
+  const filled = [];
+  for (let i = 0; i < SET_SIZE; i++) filled.push(results[i] === 1 ? 1 : 0);
+  const league = LEAGUES.includes(raw.league) ? raw.league : 'great';
+  return {
+    id: String(raw.id || 'set_' + now + '_' + Math.random().toString(36).slice(2, 7)),
+    date: typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date)
+      ? raw.date : new Date(now).toISOString().slice(0, 10),
+    league,
+    rating: clampInt(raw.rating, 0, 9999, 0),
+    teamId: raw.teamId ? String(raw.teamId) : '',
+    results: filled,
+    notes: String(raw.notes || '').slice(0, 500),
+    created: Number(raw.created) || now,
+    updated: Number(raw.updated) || now,
+  };
+}
+
+function addSet(state, set) {
+  return { ...state, sets: [...state.sets, normalizeSet(set)] };
+}
+
+function setStats(set) {
+  const wins = set.results.reduce((a, r) => a + (r === 1 ? 1 : 0), 0);
+  return { wins, losses: set.results.length - wins, total: set.results.length,
+           rate: set.results.length ? wins / set.results.length : 0 };
+}
+
+function seasonStats(sets) {
+  let wins = 0, total = 0;
+  for (const s of sets) { const st = setStats(s); wins += st.wins; total += st.total; }
+  const first = sets.length ? sets[0].rating : 0;
+  const last = sets.length ? sets[sets.length - 1].rating : 0;
+  return { sets: sets.length, wins, losses: total - wins, total,
+           rate: total ? wins / total : 0, ratingStart: first, ratingNow: last,
+           ratingDelta: last - first };
+}
+
+function ratingSeries(sets) {
+  return [...sets]
+    .sort((a, b) => a.date.localeCompare(b.date) || a.created - b.created)
+    .map(s => ({ d: s.date, r: s.rating }));
+}
+
+/* =====================================================================
+   STORAGE
+   ===================================================================== */
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (!raw) return { sets: [], teams: [] };
-    return { sets: raw.sets || [], teams: raw.teams || [] };
+    return { sets: (raw.sets || []).map(normalizeSet), teams: raw.teams || [] };
   } catch (e) {
     return { sets: [], teams: [] };
   }
@@ -81,13 +210,215 @@ function save(state) {
   localStorage.setItem(KEY, JSON.stringify(state));
 }
 
-window.GBL = { KEY, load, save };
+/* =====================================================================
+   STATE + FORM
+   ===================================================================== */
+let state = load();
+let battlePicks = [null, null, null, null, null];   // null = undecided
 
-/* M1 slice 1: show the typed ELO on screen */
-document.getElementById('eloGo').addEventListener('click', () => {
-  const v = document.getElementById('elo').value;
-  document.getElementById('eloOut').textContent = 'ELO: ' + v;
+const $ = id => document.getElementById(id);
+
+function todayISO() {
+  const d = new Date();
+  const off = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - off).toISOString().slice(0, 10);
+}
+
+function buildBattleButtons() {
+  const wrap = $('battles');
+  wrap.innerHTML = '';
+  for (let i = 0; i < SET_SIZE; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = i + 1;
+    b.dataset.i = i;
+    b.addEventListener('click', () => {
+      const cur = battlePicks[i];
+      battlePicks[i] = cur === null ? 1 : cur === 1 ? 0 : null;
+      paintBattleButtons();
+    });
+    wrap.appendChild(b);
+  }
+  paintBattleButtons();
+}
+
+function paintBattleButtons() {
+  [...$('battles').children].forEach((b, i) => {
+    const v = battlePicks[i];
+    b.className = v === 1 ? 'w' : v === 0 ? 'l' : 'u';
+    b.title = v === 1 ? 'win' : v === 0 ? 'loss' : 'undecided';
+  });
+}
+
+function say(text, isError) {
+  const m = $('msg');
+  m.textContent = text;
+  m.style.color = isError ? 'var(--loss)' : 'var(--dim)';
+}
+
+/* =====================================================================
+   CHARTS (raw SVG, no library)
+   ===================================================================== */
+function eloChart(series) {
+  const W = 760, H = 180, pad = { l: 46, r: 12, t: 12, b: 24 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const rs = series.map(p => p.r);
+  let lo = Math.min(...rs), hi = Math.max(...rs);
+  if (lo === hi) { lo -= 10; hi += 10; }           // flat line still needs a range
+  const x = i => pad.l + (series.length === 1 ? iw / 2 : (i / (series.length - 1)) * iw);
+  const y = v => pad.t + ih - ((v - lo) / (hi - lo)) * ih;
+  const path = series.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.r).toFixed(1)).join(' ');
+  let grid = '';
+  for (let g = 0; g <= 3; g++) {
+    const v = lo + ((hi - lo) * g) / 3;
+    const yy = y(v).toFixed(1);
+    grid += `<line class="grid" x1="${pad.l}" y1="${yy}" x2="${W - pad.r}" y2="${yy}"/>`;
+    grid += `<text class="axis" x="${pad.l - 6}" y="${Number(yy) + 3}" text-anchor="end">${Math.round(v)}</text>`;
+  }
+  const dots = series.map((p, i) => `<circle class="dot" cx="${x(i).toFixed(1)}" cy="${y(p.r).toFixed(1)}" r="3"><title>${p.d}: ${p.r}</title></circle>`).join('');
+  const first = series[0].d, last = series[series.length - 1].d;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="ELO over time">
+    ${grid}<path class="line" d="${path}"/>${dots}
+    <text class="axis" x="${pad.l}" y="${H - 6}">${first}</text>
+    <text class="axis" x="${W - pad.r}" y="${H - 6}" text-anchor="end">${last}</text>
+  </svg>`;
+}
+
+function battleChart(sets) {
+  const W = 760, H = 180, pad = { l: 46, r: 12, t: 12, b: 24 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const n = sets.length;
+  const slot = iw / n;
+  const bw = Math.max(2, Math.min(26, slot * 0.62));
+  const y = v => pad.t + ih - (v / SET_SIZE) * ih;
+  let bars = '';
+  sets.forEach((s, i) => {
+    const st = setStats(s);
+    const cx = pad.l + slot * i + slot / 2;
+    const hW = (st.wins / SET_SIZE) * ih, hL = (st.losses / SET_SIZE) * ih;
+    bars += `<rect class="bar-w" x="${(cx - bw / 2).toFixed(1)}" y="${(pad.t + ih - hW).toFixed(1)}" width="${bw.toFixed(1)}" height="${hW.toFixed(1)}"><title>${s.date}: ${st.wins}W ${st.losses}L</title></rect>`;
+    bars += `<rect class="bar-l" x="${(cx - bw / 2).toFixed(1)}" y="${(pad.t + ih - hW - hL).toFixed(1)}" width="${bw.toFixed(1)}" height="${hL.toFixed(1)}"><title>${s.date}: ${st.wins}W ${st.losses}L</title></rect>`;
+  });
+  let grid = '';
+  for (let g = 0; g <= SET_SIZE; g++) {
+    const yy = y(g).toFixed(1);
+    grid += `<line class="grid" x1="${pad.l}" y1="${yy}" x2="${W - pad.r}" y2="${yy}"/>`;
+    if (g % 2 === 0 || g === SET_SIZE) grid += `<text class="axis" x="${pad.l - 6}" y="${Number(yy) + 3}" text-anchor="end">${g}</text>`;
+  }
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Wins and losses per set">
+    ${grid}${bars}
+  </svg>`;
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+/* Every string interpolated into innerHTML below passes through esc(); everything
+   else is a number. set.date is regex-validated ISO, set.league is whitelisted, and
+   set.id is generated — but all three are escaped anyway, so a hand-edited
+   localStorage value can't inject markup. */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function renderSeason() {
+  const sets = state.sets;
+  const body = $('seasonBody');
+  if (!sets.length) {
+    body.innerHTML = `<div class="empty"><b>NO SETS YET</b>
+      Log a set above and the season stats and graphs appear here.</div>`;
+    return;
+  }
+  const st = seasonStats(sets);
+  const sign = st.ratingDelta > 0 ? '+' : '';
+  const cls = st.ratingDelta > 0 ? 'up' : st.ratingDelta < 0 ? 'down' : '';
+  const pct = Math.round(st.rate * 100);
+  body.innerHTML = `
+    <div class="tiles">
+      <div class="tile"><b>${st.sets}</b><span>sets</span></div>
+      <div class="tile"><b>${st.wins}-${st.losses}</b><span>W-L</span></div>
+      <div class="tile"><b>${pct}%</b><span>win rate</span></div>
+      <div class="tile ${cls}"><b>${st.ratingNow}</b><span>ELO (${sign}${st.ratingDelta})</span></div>
+    </div>
+    <div class="chart-title">ELO TREND</div>
+    ${eloChart(ratingSeries(sets))}
+    <div class="chart-title">WINS (GREEN) / LOSSES (RED) PER SET</div>
+    ${battleChart([...sets].sort((a, b) => a.date.localeCompare(b.date) || a.created - b.created))}
+  `;
+}
+
+function renderSets() {
+  const el = $('setList');
+  if (!state.sets.length) {
+    el.innerHTML = `<div class="empty"><b>NOTHING LOGGED</b>Saved sets show up here.</div>`;
+    return;
+  }
+  const rows = [...state.sets]
+    .sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created)
+    .map(s => {
+      const pips = s.results.map(r => `<span class="pip ${r ? 'w' : 'l'}"></span>`).join('');
+      return `<div class="set">
+        <span class="date">${esc(s.date)}</span>
+        <span class="league">${esc(s.league)}</span>
+        <span class="elo">${s.rating}</span>
+        <span class="pips">${pips}</span>
+        <button class="del" data-del="${esc(s.id)}" title="Delete this set">✕</button>
+      </div>`;
+    }).join('');
+  el.innerHTML = rows;
+}
+
+function render() {
+  renderSeason();
+  renderSets();
+}
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+$('save').addEventListener('click', () => {
+  const eloRaw = $('elo').value.trim();
+  if (eloRaw === '') { say('Enter the ELO after the set.', true); return; }
+  if (battlePicks.some(v => v === null)) {
+    say('Tap all five battles (tap again to flip win/loss).', true);
+    return;
+  }
+  state = addSet(state, {
+    date: $('date').value || todayISO(),
+    league: $('league').value,
+    rating: eloRaw,
+    results: battlePicks.slice(),
+  });
+  save(state);
+  battlePicks = [null, null, null, null, null];
+  $('elo').value = '';
+  paintBattleButtons();
+  render();
+  say('Set saved.');
 });
+
+$('clear').addEventListener('click', () => {
+  if (!state.sets.length) { say('Nothing to clear.'); return; }
+  if (!confirm('Delete ALL logged sets? This cannot be undone.')) return;
+  state = { sets: [], teams: [] };
+  save(state);
+  render();
+  say('All sets cleared.');
+});
+
+$('setList').addEventListener('click', e => {
+  const id = e.target.dataset && e.target.dataset.del;
+  if (!id) return;
+  state = { ...state, sets: state.sets.filter(s => s.id !== id) };
+  save(state);
+  render();
+  say('Set deleted.');
+});
+
+/* boot */
+$('date').value = todayISO();
+buildBattleButtons();
+render();
 </script>
 </body>
 </html>
